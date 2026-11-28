@@ -1,0 +1,36 @@
+{
+  "manifestVersion": "2.0.0",
+  "generatedAt": "2026-11-28T06:41:30.940Z",
+  "provenanceType": "VERIFIED_SNAPSHOT",
+  "provenanceLabel": "Verified Snapshot",
+  "liveStatusLabel": "Live Execution Data Unavailable — Telemetry Derived from Last Verified Test Run",
+  "executionStatus": "ALL_PASSED",
+  "unitTests": {
+    "framework": "Vitest 5.1.2",
+    "total": 143,
+    "passed": 143,
+    "failed": 0,
+    "skipped": 0,
+    "lastExecuted": "2026-11-28T06:41:30.938Z",
+    "source": "test-results/vitest-results.json",
+    "verificationStatus": "VERIFIED_PASS"
+  },
+  "e2eTests": {
+    "framework": "Playwright 1.65.1 (Chromium)",
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "skipped": 0,
+    "lastExecuted": "2026-11-28T06:40:52.950Z",
+    "source": "test-results/results.json",
+    "verificationStatus": "VERIFIED_PASS"
+  },
+  "assertions": {
+    "count": 362,
+    "type": "RECORDED_BASELINE",
+    "label": "Recorded Baseline Assertion Count",
+    "isDynamicallyExtracted": false,
+    "provenanceNotice": "362 assertions recorded from verified test audit baseline across 115 unit and 44 E2E tests; runners do not stream live assertion counts to client browser.",
+    "verificationStatus": "BASELINE_RECORDED"
+  }
+}

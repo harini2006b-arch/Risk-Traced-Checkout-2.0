@@ -1,0 +1,88 @@
+import type { MutantDefinition } from './mutationTypes';
+
+export const MUTANT_DEFINITIONS: MutantDefinition[] = [
+  {
+    mutantId: 'MUT-01',
+    title: 'Boundary Off-by-One Condition Mutant',
+    targetFile: 'src/domain/cart.ts',
+    targetFunction: 'parseQuantity',
+    operator: 'BOUNDARY_CONDITION_REPLACEMENT',
+    relatedRequirementId: 'REQ-01',
+    relatedRiskId: 'R-04',
+    originalCodeSnippet: `return n >= MIN_QTY && n <= MAX_QTY ? n : null;`,
+    mutatedCodeSnippet: `return n > MIN_QTY && n <= MAX_QTY ? n : null; // Strictly greater than MIN_QTY (1)`,
+    intendedFailureMode:
+      'Rejects the valid minimum quantity of 1 item, returning null instead of 1.',
+    killingTestReference: 'tests/unit/cart.test.ts › parseQuantity accepts valid 1',
+  },
+  {
+    mutantId: 'MUT-02',
+    title: 'Cart Total Arithmetic Operator Mutation',
+    targetFile: 'src/domain/cart.ts',
+    targetFunction: 'lineTotal',
+    operator: 'ARITHMETIC_OPERATOR_MUTATION',
+    relatedRequirementId: 'REQ-03',
+    relatedRiskId: 'R-01',
+    originalCodeSnippet: `export const lineTotal = (id: string, qty: number) => priceOf(id) * qty;`,
+    mutatedCodeSnippet: `export const lineTotal = (id: string, qty: number) => priceOf(id) + qty; // Operator replaced with addition`,
+    intendedFailureMode:
+      'Under-calculates line total by adding unit quantity instead of multiplying (e.g. 19999 + 2 = 20001 instead of 39998).',
+    killingTestReference: 'tests/unit/cart.test.ts › lineTotal computes price * qty',
+  },
+  {
+    mutantId: 'MUT-03',
+    title: 'Unsafe Floating-Point Drift & Rupee Drift Injection',
+    targetFile: 'src/domain/cart.ts',
+    targetFunction: 'lineTotal (financial calculation)',
+    operator: 'FLOATING_POINT_DRIFT_INJECTION',
+    relatedRequirementId: 'REQ-03',
+    relatedRiskId: 'R-01',
+    originalCodeSnippet: `export const lineTotal = (id: string, qty: number) => priceOf(id) * qty;`,
+    mutatedCodeSnippet: `export const lineTotal = (id: string, qty: number) => (priceOf(id) / 100) * qty; // Replaces integer paise with float rupees`,
+    intendedFailureMode:
+      'Calculates in floating-point rupees (e.g. 147.3) rather than integer paise (14730), violating currency invariance and introducing float drift.',
+    killingTestReference: 'tests/unit/domain.test.ts › 3 x 49.10 is exactly 147.30 (orderTotal toBe(14730))',
+  },
+  {
+    mutantId: 'MUT-04',
+    title: 'Empty-Cart Pre-condition Check Deletion',
+    targetFile: 'src/domain/validation.ts',
+    targetFunction: 'validateOrder',
+    operator: 'STATEMENT_DELETION',
+    relatedRequirementId: 'REQ-05',
+    relatedRiskId: 'R-03',
+    originalCodeSnippet: `if (Object.keys(cart).length === 0) e.cart = 'Your cart is empty. Add at least one product.';`,
+    mutatedCodeSnippet: `// Empty cart validation deleted/bypassed:\n// (Check omitted entirely)`,
+    intendedFailureMode:
+      'Permits progression to checkout with an empty cart ({}), violating order pre-conditions.',
+    killingTestReference: 'tests/unit/cart.test.ts › validateOrder rejects empty cart',
+  },
+  {
+    mutantId: 'MUT-05',
+    title: 'Email Format Validation Inversion',
+    targetFile: 'src/domain/validation.ts',
+    targetFunction: 'validateOrder',
+    operator: 'LOGICAL_CONDITION_INVERSION',
+    relatedRequirementId: 'REQ-06',
+    relatedRiskId: 'R-05',
+    originalCodeSnippet: `else if (!EMAIL.test(c.email.trim())) e.email = 'Enter a valid email address.';`,
+    mutatedCodeSnippet: `else if (EMAIL.test(c.email.trim())) e.email = 'Enter a valid email address.'; // Inverted condition`,
+    intendedFailureMode:
+      'Flags correctly-formatted email addresses as invalid and permits malformed emails without error.',
+    killingTestReference: 'tests/unit/cart.test.ts › validateOrder customer email checks',
+  },
+  {
+    mutantId: 'MUT-06',
+    title: 'Concurrency Lock Mutex Bypass',
+    targetFile: 'src/App.tsx',
+    targetFunction: 'submit (concurrency gate)',
+    operator: 'CONCURRENCY_MUTEX_BYPASS',
+    relatedRequirementId: 'REQ-07',
+    relatedRiskId: 'R-02',
+    originalCodeSnippet: `if (lock.current || completed.current.has(attempt.current)) return;\nlock.current = true;`,
+    mutatedCodeSnippet: `// Concurrency guard bypassed:\n// lock check removed, lock.current never set to true`,
+    intendedFailureMode:
+      'Allows concurrent double-click requests to both advance to fulfillment, creating 2 order confirmations and duplicate billing.',
+    killingTestReference: 'tests/e2e/mandatory.spec.ts › TC-S01: Rapid double-click generates exactly one order confirmation',
+  },
+];
